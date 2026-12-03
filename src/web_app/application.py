@@ -239,10 +239,12 @@ from src.web_app.player_routes import router as player_router
 from src.web_app.tracking_routes import router as tracking_router
 from src.web_app.library_routes import router as library_router
 from src.web_app.video_routes import router as video_router
+from src.web_app.tv_websocket import router as tv_router
 app.include_router(player_router)
 app.include_router(tracking_router)
 app.include_router(library_router)
 app.include_router(video_router)
+app.include_router(tv_router)
 FRONTEND_DIST = pathlib.Path(
     os.getenv('FRONTEND_DIST', '/app/frontend-dist')
 )

@@ -1,11 +1,10 @@
-import datetime
 import sqlite3
 import traceback
 from typing import Literal
 from src.web_app import player_utils
 from enum import Enum
 
-from fastapi import APIRouter, HTTPException, WebSocket
+from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.requests import Request
 from fastapi.templating import Jinja2Templates
@@ -13,7 +12,7 @@ from pydantic import BaseModel
 import logging
 
 from src import db_utils, video_utils, youtube_utils
-from src.consts import MEDIA_PATH, VIDEO_ID_PATTERN
+from src.web_app.websocket_manager import tv_connections
 
 logger = logging.getLogger(__name__)
 
@@ -172,3 +171,42 @@ def submit_video_to_db(cur: sqlite3.Cursor, play_request: PlayRequest) -> None:
 
     video = youtube_utils.video_from_id(play_request.video_id)
     youtube_utils.submit_videos_to_db(cur, [video])
+
+
+@router.post("/tv/{device_id}/play")
+async def play_video(device_id: str, request: Request):
+    body = await request.json()
+    sent = await tv_connections.play(
+        device_id=device_id,
+        url=body['url'],
+        title=body.get('title', 'Unknown Title'),
+    )
+
+    if not sent:
+        raise HTTPException(404, "TV is not connected")
+
+    return {"success": True}
+
+
+@router.post("/tv/{device_id}/pause")
+async def pause_video(device_id: str):
+    if not await tv_connections.pause(device_id):
+        raise HTTPException(404, "TV is not connected")
+
+    return {"success": True}
+
+
+@router.post("/tv/{device_id}/resume")
+async def resume_video(device_id: str):
+    if not await tv_connections.resume(device_id):
+        raise HTTPException(404, "TV is not connected")
+
+    return {"success": True}
+
+
+@router.post("/tv/{device_id}/stop")
+async def stop_video(device_id: str):
+    if not await tv_connections.stop(device_id):
+        raise HTTPException(404, "TV is not connected")
+
+    return {"success": True}
