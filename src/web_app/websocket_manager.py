@@ -51,14 +51,14 @@ class TVConnectionManager:
             self.unregister(device_id, websocket)
             return False
 
-    async def play(
+    async def submit(
         self,
         device_id: str,
         url: str,
         title: str,
         media_type: str = "direct",
     ) -> bool:
-        return await self.send(device_id, "PLAY", {
+        return await self.send(device_id, "SUBMIT", {
             "url": url,
             "title": title,
             "media_type": media_type,
@@ -66,6 +66,9 @@ class TVConnectionManager:
 
     async def pause(self, device_id: str) -> bool:
         return await self.send(device_id, "PAUSE")
+
+    async def play_pause(self, device_id: str) -> bool:
+        return await self.send(device_id, "PLAY_PAUSE")
 
     async def resume(self, device_id: str) -> bool:
         return await self.send(device_id, "RESUME")

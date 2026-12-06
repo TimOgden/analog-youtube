@@ -173,10 +173,10 @@ def submit_video_to_db(cur: sqlite3.Cursor, play_request: PlayRequest) -> None:
     youtube_utils.submit_videos_to_db(cur, [video])
 
 
-@router.post("/tv/{device_id}/play")
-async def play_video(device_id: str, request: Request):
+@router.post("/tv/{device_id}/submit")
+async def submit_video(device_id: str, request: Request):
     body = await request.json()
-    sent = await tv_connections.play(
+    sent = await tv_connections.submit(
         device_id=device_id,
         url=body['url'],
         title=body.get('title', 'Unknown Title'),
@@ -199,6 +199,14 @@ async def pause_video(device_id: str):
 @router.post("/tv/{device_id}/resume")
 async def resume_video(device_id: str):
     if not await tv_connections.resume(device_id):
+        raise HTTPException(404, "TV is not connected")
+
+    return {"success": True}
+
+
+@router.post("/tv/{device_id}/play_pause")
+async def play_pause_video(device_id: str):
+    if not await tv_connections.play_pause(device_id):
         raise HTTPException(404, "TV is not connected")
 
     return {"success": True}
