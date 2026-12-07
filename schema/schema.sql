@@ -9,22 +9,13 @@ CREATE TABLE IF NOT EXISTS videos (
     author_name TEXT
 );
 
-CREATE TABLE IF NOT EXISTS playback_sessions (
-    id          TEXT PRIMARY KEY,
-    video_id    TEXT NOT NULL,
-    source      TEXT NOT NULL,
-
-    created_at  DATETIME NOT NULL,
-    started_at  DATETIME,
-    ended_at    DATETIME
-);
-
 CREATE TABLE IF NOT EXISTS playback_usage (
-    id              INTEGER PRIMARY KEY AUTOINCREMENT,
-    session_id      TEXT NOT NULL,
-    recorded_at     DATETIME NOT NULL,
-    watched_seconds REAL NOT NULL,
+    device_id             TEXT NOT NULL,
+    video_id              TEXT NOT NULL,
+    watched_seconds       REAL NOT NULL DEFAULT 0,
+    last_position_seconds REAL,
+    created_at            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_watched_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (session_id)
-        REFERENCES playback_sessions(id)
+    PRIMARY KEY (device_id, video_id)
 );

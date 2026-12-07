@@ -180,41 +180,10 @@ async def submit_video(device_id: str, request: Request):
         device_id=device_id,
         url=body['url'],
         title=body.get('title', 'Unknown Title'),
+        video_id=body.get('videoId'),
     )
 
     if not sent:
-        raise HTTPException(404, "TV is not connected")
-
-    return {"success": True}
-
-
-@router.post("/tv/{device_id}/pause")
-async def pause_video(device_id: str):
-    if not await tv_connections.pause(device_id):
-        raise HTTPException(404, "TV is not connected")
-
-    return {"success": True}
-
-
-@router.post("/tv/{device_id}/resume")
-async def resume_video(device_id: str):
-    if not await tv_connections.resume(device_id):
-        raise HTTPException(404, "TV is not connected")
-
-    return {"success": True}
-
-
-@router.post("/tv/{device_id}/play_pause")
-async def play_pause_video(device_id: str):
-    if not await tv_connections.play_pause(device_id):
-        raise HTTPException(404, "TV is not connected")
-
-    return {"success": True}
-
-
-@router.post("/tv/{device_id}/stop")
-async def stop_video(device_id: str):
-    if not await tv_connections.stop(device_id):
         raise HTTPException(404, "TV is not connected")
 
     return {"success": True}

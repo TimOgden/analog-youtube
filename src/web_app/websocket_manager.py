@@ -1,9 +1,48 @@
 # websocket_manager.py
 
+from dataclasses import dataclass
 from typing import Any
 
 from fastapi import WebSocket
 from starlette.websockets import WebSocketState
+
+
+MAX_WATCH_UPDATE_DELTA_SECONDS = 10
+
+
+@dataclass
+class WatchTimeTracker:
+    video_id: str | None = None
+    last_update_at: float | None = None
+    pending_seconds: float = 0
+    total_seconds: float = 0
+
+    def update(self, video_id: str, now: float) -> None:
+        if self.video_id is None:
+            self.video_id = video_id
+        elif self.video_id != video_id:
+            raise ValueError("Cannot update a different video in the same watch session")
+
+        self._accumulate(now)
+        self.last_update_at = now
+
+    def pause(self, now: float) -> None:
+        self._accumulate(now)
+        self.last_update_at = None
+
+    def reset(self) -> None:
+        self.video_id = None
+        self.last_update_at = None
+        self.pending_seconds = 0
+        self.total_seconds = 0
+
+    def _accumulate(self, now: float) -> None:
+        if self.last_update_at is None:
+            return
+
+        elapsed = max(0, now - self.last_update_at)
+        self.pending_seconds += min(elapsed, MAX_WATCH_UPDATE_DELTA_SECONDS)
+        self.total_seconds += min(elapsed, MAX_WATCH_UPDATE_DELTA_SECONDS)
 
 
 class TVConnectionManager:
@@ -56,25 +95,15 @@ class TVConnectionManager:
         device_id: str,
         url: str,
         title: str,
+        video_id: str,
         media_type: str = "direct",
     ) -> bool:
         return await self.send(device_id, "SUBMIT", {
             "url": url,
             "title": title,
             "media_type": media_type,
+            "video_id": video_id,
         })
-
-    async def pause(self, device_id: str) -> bool:
-        return await self.send(device_id, "PAUSE")
-
-    async def play_pause(self, device_id: str) -> bool:
-        return await self.send(device_id, "PLAY_PAUSE")
-
-    async def resume(self, device_id: str) -> bool:
-        return await self.send(device_id, "RESUME")
-
-    async def stop(self, device_id: str) -> bool:
-        return await self.send(device_id, "STOP")
 
 
 tv_connections = TVConnectionManager()
