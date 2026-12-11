@@ -1,8 +1,11 @@
 .venv
 .vscode
+.ssh
+*.log
 __pycache__
 data
 media
 *.env
 
 runtime/
+tokens/
